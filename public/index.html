@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>LTX-2.5 | استوديو توليد الفيديو</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10131c;--panel:#191e2b;--line:#2b3345;--text:#f4f6fb;--muted:#aab3c5;--accent:#8b7cff;--good:#3bc58a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#252044 0,#10131c 48%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh}
+    main{width:min(900px,100%);margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:26px}
+    .brand{font-size:13px;color:#c7c0ff;letter-spacing:.08em}.pill{font-size:12px;border:1px solid var(--line);border-radius:30px;padding:8px 12px;color:var(--muted)}
+    h1{font-size:clamp(27px,6vw,42px);margin:8px 0}.sub{color:var(--muted);line-height:1.8;margin:0 0 24px}
+    .card{background:rgba(25,30,43,.94);border:1px solid var(--line);border-radius:20px;padding:22px;margin:16px 0;box-shadow:0 14px 45px #0002}
+    label{display:block;font-weight:650;margin:0 0 9px}textarea,select,input[type=file]{width:100%;background:#101522;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:13px;font:inherit}
+    textarea{min-height:135px;resize:vertical;line-height:1.8}select{height:48px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+    .field small{display:block;color:var(--muted);margin-top:7px}.check{display:flex;align-items:center;gap:10px;margin-top:18px;color:var(--muted)}.check input{width:18px;height:18px;accent-color:var(--accent)}
+    button{width:100%;margin-top:22px;background:linear-gradient(110deg,#7969f5,#a16cf0);color:white;border:0;border-radius:13px;padding:15px;font:inherit;font-weight:750;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}.notice{padding:14px;border:1px solid #655a9e;background:#282344;border-radius:12px;color:#d8d2ff;line-height:1.8;font-size:13px}
+    #status{margin-top:16px;color:var(--muted);line-height:1.8;overflow-wrap:anywhere}#result video{width:100%;border-radius:14px;margin-top:14px;background:#080a10}
+    .muted{color:var(--muted);font-size:13px;line-height:1.8}.footer{text-align:center;color:#818ba0;font-size:12px;margin-top:25px}
+    @media(max-width:600px){main{padding:20px 14px 45px}.grid{grid-template-columns:1fr}.card{padding:17px}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div><div class="brand">LTX-2.5 · AI STUDIO</div><h1>استوديو توليد الفيديو</h1></div><span class="pill" id="connection">جارٍ فحص الاتصال...</span></header>
+  <p class="sub">حوّل فكرتك أو صورتك إلى فيديو، مع إمكانية طلب صوت متزامن. اكتب وصفاً واضحاً للمشهد وحدد إعدادات الإخراج.</p>
+
+  <section class="card">
+    <div class="notice">الواجهة جاهزة. يتطلب إنشاء الفيديو ربط خادم GPU يعمل بمحرك LTX-2.5؛ حفظ المشروع على GitHub وحده لا يشغّل النموذج.</div>
+    <form id="form">
+      <div style="margin-top:20px"><label for="prompt">وصف الفيديو</label><textarea id="prompt" name="prompt" required maxlength="5000" placeholder="مثال: لقطة سينمائية لطفل يركض على شاطئ وقت الغروب، حركة كاميرا ناعمة وإضاءة واقعية..."></textarea><small class="muted">اكتب وصف المشهد والحركة والكاميرا والإضاءة.</small></div>
+      <div class="grid">
+        <div class="field"><label for="duration">مدة الفيديو</label><select id="duration" name="duration"><option value="5">5 ثوانٍ</option><option value="10">10 ثوانٍ</option><option value="15">15 ثانية</option></select></div>
+        <div class="field"><label for="resolution">الدقة</label><select id="resolution" name="resolution"><option value="720p">720p</option><option value="1080p">1080p</option></select></div>
+        <div class="field"><label for="ratio">اتجاه الفيديو</label><select id="ratio" name="aspect_ratio"><option value="9:16">عمودي 9:16 – تيك توك</option><option value="16:9">أفقي 16:9 – يوتيوب</option><option value="1:1">مربع 1:1</option></select></div>
+        <div class="field"><label for="image">صورة مرجعية (اختياري)</label><input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp"><small>JPG أو PNG أو WEBP، حتى 20 MB</small></div>
+      </div>
+      <label class="check"><input type="checkbox" name="generate_audio" checked> إنشاء صوت متزامن مع الفيديو</label>
+      <button id="submit" type="submit">إنشاء الفيديو</button>
+    </form>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="result"></div>
+  </section>
+  <p class="footer">LTX-2.5 AI Studio · واجهة غير رسمية لمشروع Lightricks</p>
+</main>
+<script>
+const statusBox=document.getElementById('status');
+const connection=document.getElementById('connection');
+const form=document.getElementById('form');
+const submit=document.getElementById('submit');
+const resultBox=document.getElementById('result');
+
+async function checkHealth(){
+  try{
+    const r=await fetch('/api/health'); const d=await r.json();
+    connection.textContent=d.inference_configured?'خادم التوليد مربوط':'خادم GPU غير مربوط';
+    connection.style.color=d.inference_configured?'#72e0b0':'#ffd18a';
+  }catch{connection.textContent='تعذر الاتصال بالخادم';}
+}
+form.addEventListener('submit',async(e)=>{
+  e.preventDefault(); submit.disabled=true; resultBox.replaceChildren();
+  statusBox.textContent='جارٍ إرسال طلبك إلى خادم التوليد...';
+  const data=new FormData(form);
+  data.set('generate_audio',form.elements.generate_audio.checked?'true':'false');
+  try{
+    const response=await fetch('/api/generate',{method:'POST',body:data});
+    const payload=await response.json();
+    if(!response.ok) throw new Error(payload.detail||'تعذر إنشاء الفيديو');
+    statusBox.textContent=payload.message||'اكتمل الطلب.';
+    if(payload.video_url){
+      const video=document.createElement('video'); video.controls=true; video.src=payload.video_url;
+      const link=document.createElement('a'); link.href=payload.video_url; link.download='ltx-video.mp4'; link.textContent='تنزيل الفيديو';
+      link.style='display:inline-block;margin-top:12px;color:#c7c0ff';
+      resultBox.append(video,link);
+    }
+  }catch(err){statusBox.textContent=err.message;}
+  finally{submit.disabled=false;}
+});
+checkHealth();
+</script>
+</body>
+</html>
