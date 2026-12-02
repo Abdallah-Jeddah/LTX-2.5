@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+outputs/
+uploads/
+*.mp4
+*.safetensors
+models/
+.DS_Store
